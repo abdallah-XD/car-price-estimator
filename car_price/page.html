@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Used car prices</title>
+<style>
+:root { color-scheme: dark; --ink: #eef4fb; --soft: #a9b8ca; --line: #2b3a50; --card: #131d2b; --blue: #4c9ff0; }
+* { box-sizing: border-box; margin: 0; } body { min-height: 100vh; background: #0b121c; color: var(--ink); font: 16px/1.6 system-ui, sans-serif; padding: clamp(18px, 4vw, 48px); }
+main { max-width: 1040px; margin: auto; display: grid; gap: 26px; } h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; } header p { color: var(--soft); max-width: 62ch; margin-top: 8px; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: start; } @media (max-width: 780px) { .work { grid-template-columns: minmax(0, 1fr); } }
+form, section { background: var(--card); border-radius: 18px; padding: 22px; display: grid; gap: 14px; min-width: 0; } .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } label { display: grid; gap: 5px; color: var(--soft); font-size: .92rem; min-width: 0; }
+select, input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0b121c; color: var(--ink); font: inherit; } button { min-height: 48px; border: 0; border-radius: 10px; background: var(--blue); color: #06121f; font: 650 1rem system-ui; cursor: pointer; } :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.price { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; } .range { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #21476f, var(--blue), #21476f); margin-top: 6px; } .range i { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--ink); } .ends { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.note { color: var(--soft); font-size: .94rem; } .bad { color: #ffb0a6; } table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; } td, th { text-align: left; padding: 8px 8px 8px 0; border-top: 1px solid var(--line); font-weight: 400; } th { color: var(--soft); border: 0; } td:last-child, th:last-child { text-align: right; padding-right: 0; } h2 { font-size: 1.05rem; margin-top: 8px; } [hidden] { display: none; }
+</style>
+</head>
+<body><main>
+<header><h1>What is this used car worth?</h1><p>An estimate learned from 3,577 listings on CarDekho in India up to 2020, with the range that holds nine real prices out of ten.</p></header>
+<div class="work">
+  <form>
+    <label>Brand<select name="brand"></select></label><label>Model and trim<select name="name"></select></label>
+    <div class="pair"><label>Year<input name="year" type="number" inputmode="numeric" required></label><label>Kilometres driven<input name="km_driven" type="number" inputmode="numeric" min="1" max="1000000" value="60000" required></label></div>
+    <div class="pair"><label>Fuel<select name="fuel"></select></label><label>Gears<select name="transmission"></select></label></div>
+    <div class="pair"><label>Owner<select name="owner"></select></label><label>Seller<select name="seller_type"></select></label></div>
+    <button>Estimate the price</button>
+  </form>
+  <section aria-live="polite"><p class="note" id="status">Loading the listings…</p>
+    <div id="answer" hidden><p class="price" id="price"></p><div class="range"><i></i></div><div class="ends"><span id="low"></span><span id="high"></span></div><h2>Closest cars that were listed</h2><table><thead><tr><th>Car</th><th>Year</th><th>Km</th><th>Price</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</div></main>
+<script>
+const $ = (name) => document.querySelector(name); const form = $('form'); const rupees = (value) => `₹${Math.round(value).toLocaleString('en-IN')}`; let names = {};
+const fill = (field, values) => form.elements[field].replaceChildren(...values.map((value) => new Option(value, value)));
+const show = (text, bad) => {$('#status').textContent = text; $('#status').className = bad ? 'bad' : 'note';};
+form.elements.brand.onchange = () => fill('name', names[form.elements.brand.value]);
+form.onsubmit = async (event) => {
+  event.preventDefault(); const car = Object.fromEntries(new FormData(form)); delete car.brand; car.year = Number(car.year); car.km_driven = Number(car.km_driven);
+  try {
+    const reply = await fetch('/estimate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(car)}); const data = await reply.json(); if (!reply.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check the year and the kilometres.');
+    show(`Based on ${data.same_model} listings of this model and what the other cars teach about age, distance and trim.`); $('#price').textContent = rupees(data.price); $('#low').textContent = rupees(data.low); $('#high').textContent = rupees(data.high); $('.range i').style.left = `${100 * (data.price - data.low) / (data.high - data.low)}%`;
+    $('tbody').replaceChildren(...data.like_it.map((item) => {const row = document.createElement('tr'); for (const value of [item.name, item.year, item.km_driven.toLocaleString('en-IN'), rupees(item.selling_price)]) row.insertCell().textContent = value; return row;})); $('#answer').hidden = false;
+  } catch (error) {show(error.message, true); $('#answer').hidden = true;}
+};
+fetch('/choices').then((reply) => reply.json()).then((data) => {
+  names = data.names; fill('brand', Object.keys(names)); for (const field of ['fuel', 'transmission', 'owner', 'seller_type']) fill(field, data[field]); const year = form.elements.year; [year.min, year.max] = data.years; year.value = 2015;
+  form.elements.brand.value = 'Maruti'; form.elements.brand.onchange(); form.elements.name.value = 'Maruti Swift Dzire VDI'; form.elements.fuel.value = 'Diesel'; form.elements.owner.value = 'First Owner'; form.requestSubmit();
+}).catch(() => show('The listings could not be loaded.', true));
+</script></body></html>

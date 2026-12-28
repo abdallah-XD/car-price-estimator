@@ -1,0 +1,107 @@
+{
+  "cars": 3577,
+  "rows_in_file": 4340,
+  "models": {
+    "usual price of the model at its age": {
+      "r2": {
+        "mean": 0.505,
+        "spread": 0.033
+      },
+      "mae": {
+        "mean": 121790.767,
+        "spread": 2592.394
+      },
+      "median_error": {
+        "mean": 16.938,
+        "spread": 0.557
+      },
+      "within_20": {
+        "mean": 56.584,
+        "spread": 0.923
+      }
+    },
+    "linear": {
+      "r2": {
+        "mean": 0.783,
+        "spread": 0.025
+      },
+      "mae": {
+        "mean": 88493.834,
+        "spread": 1959.821
+      },
+      "median_error": {
+        "mean": 14.21,
+        "spread": 0.075
+      },
+      "within_20": {
+        "mean": 63.498,
+        "spread": 1.174
+      }
+    },
+    "trees": {
+      "r2": {
+        "mean": 0.82,
+        "spread": 0.008
+      },
+      "mae": {
+        "mean": 86205.334,
+        "spread": 749.437
+      },
+      "median_error": {
+        "mean": 14.159,
+        "spread": 0.089
+      },
+      "within_20": {
+        "mean": 64.505,
+        "spread": 0.447
+      }
+    },
+    "average of both": {
+      "r2": {
+        "mean": 0.812,
+        "spread": 0.02
+      },
+      "mae": {
+        "mean": 83600.877,
+        "spread": 1971.006
+      },
+      "median_error": {
+        "mean": 13.804,
+        "spread": 0.071
+      },
+      "within_20": {
+        "mean": 65.362,
+        "spread": 0.391
+      }
+    }
+  },
+  "range": {
+    "promised": 90,
+    "all": 90.7,
+    "up to 5 years": {
+      "covered": 91.0,
+      "range": "+37%",
+      "cars": 1131
+    },
+    "6 to 10 years": {
+      "covered": 90.7,
+      "range": "+48%",
+      "cars": 1536
+    },
+    "older": {
+      "covered": 90.3,
+      "range": "+66%",
+      "cars": 910
+    }
+  },
+  "repeated_rows": {
+    "with repeated rows": {
+      "r2": 0.917,
+      "median_error": 12.6
+    },
+    "without": {
+      "r2": 0.831,
+      "median_error": 13.7
+    }
+  }
+}
