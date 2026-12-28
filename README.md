@@ -70,7 +70,7 @@ There is no saved model. Learning from the listings takes about three seconds wh
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   A[4,340 rows] -->|763 copies<br>removed| B[3,577 listings<br>brand, model,<br>engine, trim]
   B --> D[LightGBM]
   B --> E[Ridge regression]
