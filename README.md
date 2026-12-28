@@ -1,6 +1,29 @@
-# Used car price estimator
+<p align="center">
+  <img src="docs/banner.webp" alt="Car Price Estimator: 13.8% median error on unseen cars, 90.7% of real prices inside the 90% range" width="100%">
+</p>
 
-Estimates the selling price of a used car and gives a range with it. Asked for a range that holds the real price nine times out of ten, it held 90.7% of the prices of cars it had never seen.
+<h1 align="center">Used car price estimator</h1>
+
+<p align="center">
+  Estimates the selling price of a used car and gives a range with it. Asked for a range that holds the real price<br>nine times out of ten, it held 90.7% of the prices of cars it had never seen.
+</p>
+
+<p align="center">
+  <a href="https://github.com/abdallah-XD/car-price-estimator/actions/workflows/tests.yml"><img src="https://github.com/abdallah-XD/car-price-estimator/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/LightGBM-2E7D32" alt="LightGBM">
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Licence-MIT-6E7781" alt="MIT licence">
+</p>
+
+<p align="center">
+  <a href="#results">Results</a> ·
+  <a href="#the-mistake-this-project-avoids">The mistake it avoids</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#limits">Limits</a>
+</p>
 
 ![The page with an estimate, its range and similar cars](docs/page.png)
 
@@ -45,6 +68,17 @@ python -m pytest
 There is no saved model. Learning from the listings takes about three seconds when the service starts.
 
 ## How it works
+
+```mermaid
+flowchart LR
+  A[4,340 rows] -->|763 copies<br>removed| B[3,577 listings<br>brand, model,<br>engine, trim]
+  B --> D[LightGBM]
+  B --> E[Ridge regression]
+  D --> F[Average]
+  E --> F
+  F --> G[Price]
+  F --> H[Range, from errors<br>on held-out cars<br>of the same age]
+```
 
 1. **Names become features.** `Hyundai Verna 1.6 SX` turns into a brand, a model, an engine size and trim words, because the trim explains a large part of the price.
 2. **Prices are learned as logarithms**, so an error counts as a share of the price and cheap cars matter as much as expensive ones.
